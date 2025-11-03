@@ -60,8 +60,8 @@
         <languageBundle key="i18n" path="i18n"/>
         <languageBundle key="dcd-i18n" path="dcd-i18n"/>
 
-        <!-- Add your extensions here -->
-        <codeInsight.parameterInfo language="D" implementationClass="io.github.intellij.dlanguage.codeinsight.ParameterInfo"/>
+        <codeInsight.parameterInfo language="D" implementationClass="io.github.intellij.dlanguage.codeinsight.FunctionCallParameterInfoHint"/>
+        <codeInsight.parameterInfo language="D" implementationClass="io.github.intellij.dlanguage.codeinsight.PostfixExpressionParameterInfoHint"/>
         <codeInsight.parameterInfo
             implementationClass="io.github.intellij.dlanguage.codeinsight.ConstructorParameterInfo"
             language="D"/>
