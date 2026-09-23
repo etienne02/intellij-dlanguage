@@ -7,6 +7,7 @@ import com.intellij.psi.util.PsiTreeUtil.getParentOfType
 import io.github.intellij.dlanguage.psi.DLanguageFunctionCallExpression
 import io.github.intellij.dlanguage.psi.DLanguagePostfixExpression
 import io.github.intellij.dlanguage.psi.DLanguageReferenceExpression
+import io.github.intellij.dlanguage.psi.interfaces.TemplateParameter
 import io.github.intellij.dlanguage.psi.named.DLanguageFunctionDeclaration
 import io.github.intellij.dlanguage.utils.*
 
@@ -20,7 +21,76 @@ private fun removeParentheses(parameterText: String): String {
 }
 
 
-class FunctionCallParameterInfoHint : ParameterInfoHandler<FunctionCallExpression, Pair<TemplateParameters?, Parameters>> {
+class FunctionCallParameterInfoHint : ParameterInfoHandler<Parameters, Parameter> {
+    override fun updateParameterInfo(parameterOwner: Parameters, context: UpdateParameterInfoContext) {
+    }
+
+    override fun showParameterInfo(functionCallExpression: Parameters, context: CreateParameterInfoContext) {
+        val reference = (functionCallExpression.expression as? DLanguageReferenceExpression)?.reference ?: return
+        val definitions = listOf(reference.resolve()) // TODO multi resolve
+        // The following code may not clear.
+        // Struct construction can be syntactically identical to function calling.
+        // In the special case of struct construction we want too find parameters
+        // from struct constructors.
+        context.itemsToShow = definitions.flatMap { declaration: PsiElement? ->
+            when (declaration) {
+                is StructDeclaration -> {
+                    val structConstructors =
+                        declaration.structBody?.declarations.orEmpty().filterIsInstance<Constructor>()
+                    val finalValue =
+                        structConstructors.map { Pair(it.templateParameters, it.parameters) }.toMutableList()
+                    finalValue.add(Pair(null, null))
+                    finalValue
+                }
+
+                is FunctionDeclaration -> {
+                    listOf(Pair(declaration.templateParameters, declaration.parameters))
+                }
+
+                else
+                    -> emptyList()
+            }
+        }.toTypedArray()
+        context.showHint(functionCallExpression, 0, this)
+    }
+
+    override fun updateUI(p: Parameters, context: ParameterInfoUIContext) {
+        // TODO display context only for the scope (template parameter if we are in template parameter
+        // and parameter if we are in parameter
+        // Need change in parsing
+        val text = if (p.first != null) {
+            p.first!!.text.plus(" ! ") + p.second.text
+        } else if (p.second.parameters.isNotEmpty()) {
+            removeParentheses(p.second.text)
+        } else {
+            "<no parameters>"
+        }
+        context.setupRawUIComponentPresentation(text)
+    }
+
+    override fun findElementForUpdatingParameterInfo(context: UpdateParameterInfoContext): FunctionCallExpression? {
+        return ParameterInfoUtils.findParentOfType(context.file, context.offset, DLanguageFunctionCallExpression::class.java)
+    }
+
+    override fun findElementForParameterInfo(context: CreateParameterInfoContext): FunctionCallExpression? {
+        val element = ParameterInfoUtils.findParentOfType(
+            context.file,
+            context.offset,
+            DLanguageFunctionCallExpression::class.java
+        ) ?: return null
+
+        val resolved = element.expression?.reference?.resolve()?: return null
+        if (resolved !is DLanguageFunctionDeclaration) {
+            return null
+        }
+        val templateParameters = resolved.templateParameters
+        val parameters = resolved.parameters
+        context.itemsToShow = arrayOf(Pair(templateParameters, parameters))
+        return element
+    }
+}
+
+class FunctionCallTemplateParameterInfoHint : ParameterInfoHandler<TemplateParameters, TemplateParameter> {
     override fun updateParameterInfo(parameterOwner: FunctionCallExpression, context: UpdateParameterInfoContext) {
     }
 
