@@ -8,12 +8,16 @@ import com.intellij.psi.scope.PsiScopeProcessor;
 import com.intellij.psi.stubs.IStubElementType;
 import com.intellij.psi.util.PsiTreeUtil;
 import io.github.intellij.dlanguage.psi.*;
+import io.github.intellij.dlanguage.psi.interfaces.VariableDeclaration;
+import io.github.intellij.dlanguage.psi.named.DLanguageFunctionDeclaration;
 import io.github.intellij.dlanguage.psi.named.DLanguageUnionDeclaration;
 import io.github.intellij.dlanguage.stubs.DlangUnionDeclarationStub;
 import io.github.intellij.dlanguage.psi.impl.DNamedStubbedPsiElementBase;
 import io.github.intellij.dlanguage.resolve.ScopeProcessorImpl;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class DlangUnionDeclarationImpl extends
     DNamedStubbedPsiElementBase<DlangUnionDeclarationStub> implements
@@ -35,6 +39,32 @@ public class DlangUnionDeclarationImpl extends
     public void accept(@NotNull final PsiElementVisitor visitor) {
         if (visitor instanceof DlangVisitor) accept((DlangVisitor) visitor);
         else super.accept(visitor);
+    }
+
+    @NotNull
+    @Override
+    public List<DLanguageFunctionDeclaration> getFunctions() {
+        var body = getStructBody();
+        if (body == null)
+            return List.of();
+        return body.getDeclarations()
+            .stream()
+            .filter(it -> it instanceof DLanguageFunctionDeclaration func && func.getName() != null)
+            .map(it -> (DLanguageFunctionDeclaration) it)
+            .toList();
+    }
+
+    @NotNull
+    @Override
+    public List<VariableDeclaration> getFields() {
+        var body = getStructBody();
+        if (body == null)
+            return List.of();
+        return body.getDeclarations()
+            .stream()
+            .filter(it -> it instanceof VariableDeclaration func && func.getName() != null)
+            .map(it -> (VariableDeclaration) it)
+            .toList();
     }
 
     @Override

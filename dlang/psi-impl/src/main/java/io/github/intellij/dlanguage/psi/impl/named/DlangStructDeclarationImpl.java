@@ -46,7 +46,6 @@ public class DlangStructDeclarationImpl extends
     @NotNull
     @Override
     public List<DLanguageFunctionDeclaration> getFunctions() {
-        // TODO return also parents functions (and use caching)
         var body = getStructBody();
         if (body == null)
             return List.of();
@@ -60,7 +59,6 @@ public class DlangStructDeclarationImpl extends
     @NotNull
     @Override
     public List<VariableDeclaration> getFields() {
-        // TODO return also parents functions (and use caching)
         var body = getStructBody();
         if (body == null)
             return List.of();
