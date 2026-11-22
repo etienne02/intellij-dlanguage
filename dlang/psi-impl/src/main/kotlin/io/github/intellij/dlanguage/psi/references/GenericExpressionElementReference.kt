@@ -1,5 +1,6 @@
 package io.github.intellij.dlanguage.psi.references
 
+import com.intellij.codeInsight.completion.CompletionUtilCore
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiQualifiedReference
@@ -11,6 +12,7 @@ import io.github.intellij.dlanguage.psi.interfaces.DNamedElement
 import io.github.intellij.dlanguage.psi.interfaces.Expression
 import io.github.intellij.dlanguage.psi.resolve.processor.GenericProcessor
 import io.github.intellij.dlanguage.psi.scope.PsiScopesUtil
+import io.github.intellij.dlanguage.psi.types.UserDefinedDType
 import io.github.intellij.dlanguage.utils.ReferenceExpression
 
 class GenericExpressionElementReference(element: ReferenceExpression,
@@ -61,5 +63,15 @@ class GenericExpressionElementReference(element: ReferenceExpression,
             throw IncorrectOperationException()
         }
         return myElement
+    }
+
+    override fun getVariants(): Array<out String> {
+        assert(element.identifier!!.text == CompletionUtilCore.DUMMY_IDENTIFIER_TRIMMED) // Intellij adds this text before autocompletion, so always use the parent
+        if (qualifier?.dType is UserDefinedDType) {
+            // TODO add getMethod, get Fields and use that
+            return (qualifier.dType as UserDefinedDType).resolve().children.map { it.text }.toTypedArray()
+
+        }
+        return arrayOf()
     }
 }
