@@ -1,16 +1,21 @@
 package io.github.intellij.dlanguage.psi.impl.named;
 
+import com.intellij.icons.AllIcons;
 import com.intellij.lang.ASTNode;
+import com.intellij.navigation.ItemPresentation;
+import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiElementVisitor;
 import com.intellij.psi.ResolveState;
 import com.intellij.psi.scope.PsiScopeProcessor;
 import com.intellij.psi.stubs.IStubElementType;
 import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.ui.IconManager;
+import com.intellij.ui.icons.RowIcon;
 import io.github.intellij.dlanguage.documentation.psi.DlangDocComment;
 import io.github.intellij.dlanguage.psi.*;
 import io.github.intellij.dlanguage.psi.impl.DNamedStubbedPsiElementBase;
-import io.github.intellij.dlanguage.psi.interfaces.Declaration;
+import io.github.intellij.dlanguage.psi.interfaces.DPsiCommentedElement;
 import io.github.intellij.dlanguage.psi.named.DLanguageIdentifierInitializer;
 import io.github.intellij.dlanguage.psi.types.DType;
 import io.github.intellij.dlanguage.resolve.ScopeProcessorImpl;
@@ -18,8 +23,10 @@ import io.github.intellij.dlanguage.stubs.DLanguageIdentifierInitializerStub;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.swing.*;
 import java.util.List;
 
+import static io.github.intellij.dlanguage.psi.ElementPresentationUtilKt.addVisibility;
 import static io.github.intellij.dlanguage.psi.types.DTypesUtilKt.getDtypeWithSuffixes;
 
 
@@ -74,9 +81,31 @@ public class DLanguageIdentifierInitializerImpl extends
     }
 
     @Override
+    public ItemPresentation getPresentation() {
+        return ItemPresentationProviders.getItemPresentation(this);
+    }
+
+    @Override
+    public Icon getElementIcon(int flags) {
+        IconManager iconManager = IconManager.getInstance();
+        RowIcon baseIcon = iconManager.createLayeredIcon(this, getBaseIcon(), 0);
+        return addVisibility(this, flags, baseIcon);
+    }
+
+    @Override
+    protected @NotNull Icon getBaseIcon() {
+        return AllIcons.Nodes.Variable;
+    }
+
+    @Override
+    public boolean isVisibilitySupported() {
+        return true;
+    }
+
+    @Override
     public List<DlangDocComment> getDocComments() {
         var parent = getParent();
-        if (parent instanceof Declaration decl)
+        if (parent instanceof DPsiCommentedElement decl)
             return decl.getDocComments();
         return List.of();
     }

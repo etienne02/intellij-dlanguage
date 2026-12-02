@@ -8,7 +8,7 @@ import io.github.intellij.dlanguage.psi.DLanguageTemplateTypeParameter
 import io.github.intellij.dlanguage.psi.impl.named.DLanguageTemplateTypeParameterImpl
 import io.github.intellij.dlanguage.resolve.processors.parameters.DAttributes
 import io.github.intellij.dlanguage.stubs.DLanguageTemplateTypeParameterStub
-import io.github.intellij.dlanguage.utils.DUtil
+import io.github.intellij.dlanguage.utils.DPsiTreeUtil
 import java.io.IOException
 
 /**
@@ -24,7 +24,7 @@ class DlangTemplateTypeParameterStubElementType(debugName: String) : DNamedStubE
     }
 
     override fun shouldCreateStub(node: ASTNode): Boolean {
-        return DUtil.definitionNode(node) && super.shouldCreateStub(node)
+        return DPsiTreeUtil.definitionNode(node) && super.shouldCreateStub(node)
     }
 
     override fun createStub(psi: DLanguageTemplateTypeParameter, parentStub: StubElement<*>): DLanguageTemplateTypeParameterStub {

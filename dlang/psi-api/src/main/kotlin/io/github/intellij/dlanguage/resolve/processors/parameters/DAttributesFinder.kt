@@ -133,7 +133,7 @@ class DAttributesFinder {
 
     private fun handleAliasInit(aliasInit: AliasInitializer): DirectApplication {
         val aliasDecl = aliasInit.parent as AliasDeclaration
-        val attribs = updateFromParentDecl(aliasDecl)
+        val attribs = DirectApplication() //updateFromParentDecl(aliasDecl)
         for (storageClasss in aliasInit.storageClasss) {
             updateFromStorageClass(storageClasss, attribs)
         }
@@ -576,7 +576,7 @@ class DAttributesFinder {
 
     fun handleAutoDeclarationPart(autoDeclPart: AutoAssignment): DirectApplication {
         val autoDecl = autoDeclPart.parent as AutoDeclaration
-        val attribs = updateFromParentDecl(autoDecl)
+        val attribs = DirectApplication() //updateFromParentDecl(autoDecl)
         for (storageClasss in autoDecl.storageClasss) {
             updateFromStorageClass(storageClasss, attribs)
         }

@@ -2,6 +2,7 @@ package io.github.intellij.dlanguage.structure
 
 import com.intellij.testFramework.fixtures.LightPlatformCodeInsightFixture4TestCase
 import io.github.intellij.dlanguage.DlangFileType
+import io.github.intellij.dlanguage.psi.DlangPsiFile
 import org.junit.Test
 
 class DStructureViewElementTest : LightPlatformCodeInsightFixture4TestCase() {
@@ -67,9 +68,34 @@ class DStructureViewElementTest : LightPlatformCodeInsightFixture4TestCase() {
 
     @Test
     fun `presentation for lambda declaration`() {
+        // FIXME: once type comprehension will be enhanced, `<unknown>` should be replaced
         assertStructureViewText(
             "auto hello = () => writeln(\"Hello World\");",
-            "hello = () => writeln(\"Hello World\")"
+            "hello : <unknown> = () => writeln(\"Hello World\")"
+        )
+    }
+
+    @Test
+    fun `presentation for auto variable`() {
+        assertStructureViewText(
+            "auto myVar = 3;",
+            "myVar : int = 3"
+        )
+    }
+
+    @Test
+    fun `presentation for int variable`() {
+        assertStructureViewText(
+            "int myVar;",
+            "myVar : int"
+        )
+    }
+
+    @Test
+    fun `presentation for int variable with value assigned`() {
+        assertStructureViewText(
+            "int myVar = 3;",
+            "myVar : int = 3"
         )
     }
 
@@ -90,7 +116,7 @@ class DStructureViewElementTest : LightPlatformCodeInsightFixture4TestCase() {
 
     private fun assertStructureViewText(sourceCode: String, expectedPresentableText: String) {
         val psiFile = myFixture.configureByText(DlangFileType, sourceCode)
-        val structureView = DStructureViewElement(psiFile.firstChild)
+        val structureView = DStructureViewElement((psiFile as DlangPsiFile).declarations.first())
         assertEquals(expectedPresentableText, structureView.presentation.presentableText!!)
     }
 

@@ -12,8 +12,8 @@ import io.github.intellij.dlanguage.presentation.*
 import io.github.intellij.dlanguage.psi.DlangPsiFile
 import io.github.intellij.dlanguage.psi.interfaces.Declaration
 import io.github.intellij.dlanguage.psi.interfaces.VariableDeclaration
+import io.github.intellij.dlanguage.psi.named.DLanguageIdentifierInitializer
 import io.github.intellij.dlanguage.utils.*
-import java.util.*
 import javax.swing.Icon
 
 class DStructureViewElement(val element: PsiElement) : StructureViewTreeElement
@@ -21,8 +21,8 @@ class DStructureViewElement(val element: PsiElement) : StructureViewTreeElement
     private fun variableDeclarationAttributes(element: VariableDeclaration): String? {
         val allowedAttributes = arrayOf("const", "enum", "immutable")
 
-        if (element is AutoDeclaration) {
-            val attributes = element.storageClasss
+        if (element is AutoAssignment) {
+            val attributes = (element.parent as AutoDeclaration).storageClasss
 
             for (attribute in attributes) {
                 if (attribute.text in allowedAttributes) {
@@ -30,9 +30,9 @@ class DStructureViewElement(val element: PsiElement) : StructureViewTreeElement
                 }
             }
 
-        } else if (element is SpecifiedVariableDeclaration) {
+        } else if (element is DLanguageIdentifierInitializer) {
             var attributes = ""
-            element.storageClasss.forEach {
+            (element.parent as SpecifiedVariableDeclaration).storageClasss.forEach {
                 if (it.text in allowedAttributes) {
                     attributes += it.text + " "
                 }
@@ -89,31 +89,32 @@ class DStructureViewElement(val element: PsiElement) : StructureViewTreeElement
                     val parametersNode = element.parameters
                     appendCommaList(parametersNode?.parameters?.mapNotNull { presentableName(it.type) })
                 }
-                is SpecifiedVariableDeclaration -> {
-                    append(" : ${element.basicType?.text} ${element.typeSuffixs.joinToString(" ") { it.text }}".trimEnd())
+                is IdentifierInitializer -> {
+                    val parent = element.parent as SpecifiedVariableDeclaration
+                    append(" : ${parent.basicType?.text} ${parent.typeSuffixs.joinToString(" ") { it.text }}".trimEnd())
 
-                    val initializer = element.identifierInitializers.firstOrNull()?.initializer
+                    val initializer = element.initializer
+                    if (initializer != null) {
+                        append(" = ${psiElementShortText(initializer)}")
+                    }
+                }
+                is AutoAssignment -> {
+                    val initializer = element.initializer
+                    append(" : ${element.dType.presentableName()}")
 
                     if (initializer != null) {
                         append(" = ${psiElementShortText(initializer)}")
                     }
                 }
-                is AutoDeclaration -> {
-                    val parts = element.autoAssignments
-                    val declPart = parts.firstOrNull()
-
-                    if (declPart != null) {
-                        val initializer = declPart.initializer
-
-                        if (initializer != null) {
-                            append(" = ${psiElementShortText(initializer)}")
-                        }
+                is DeclaratorIdentifier -> {
+                    val type = (element.parent as AliasDeclaration).type
+                    if (type != null) {
+                        append(" = ${psiElementShortText(type)}")
                     }
                 }
-                is AliasDeclaration -> {
-                    if (element.type != null) {
+                is AliasInitializer -> {
+                    if (element.type != null)
                         append(" = ${psiElementShortText(element.type!!)}")
-                    }
                 }
                 is EnumMember -> {
                     var elementType = ""
@@ -160,7 +161,7 @@ class DStructureViewElement(val element: PsiElement) : StructureViewTreeElement
     private fun findChildrenNodes(psi: PsiElement?): List<PsiElement> {
         val elements = when (psi) {
             is DlangPsiFile -> {
-                psi.children.filter { it !is ModuleDeclaration }
+                psi.declarations.filter { it !is ModuleDeclaration }
                     .filterIsInstance<Declaration>()
             }
             is ClassDeclaration -> psi.structBody?.declarations?: emptyList()
@@ -172,7 +173,7 @@ class DStructureViewElement(val element: PsiElement) : StructureViewTreeElement
             is UnionDeclaration -> psi.structBody?.declarations?: emptyList()
             is Constructor -> emptyList()
             is VariableDeclaration -> emptyList()
-            is AliasDeclaration -> emptyList()
+            is AliasInitializer -> emptyList()
             is TemplateMixinDeclaration -> psi.declarations
             is ConditionalDeclaration -> psi.declarations
             is AttributeSpecifier -> psi.declarationBlock?.declarations?: emptyList()

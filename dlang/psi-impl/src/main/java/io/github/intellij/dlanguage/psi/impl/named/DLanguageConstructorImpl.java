@@ -4,7 +4,7 @@ import static io.github.intellij.dlanguage.psi.DlangTypes.KW_THIS;
 import static io.github.intellij.dlanguage.psi.DlangTypes.OP_PAR_LEFT;
 import static io.github.intellij.dlanguage.psi.DlangTypes.OP_PAR_RIGHT;
 import static io.github.intellij.dlanguage.psi.DlangTypes.OP_SCOLON;
-import static io.github.intellij.dlanguage.utils.DUtil.getParentClassOrStructOrTemplateOrInterfaceOrUnion;
+import static io.github.intellij.dlanguage.utils.DPsiTreeUtil.getParentClassOrStructOrTemplateOrInterfaceOrUnion;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.navigation.ItemPresentation;

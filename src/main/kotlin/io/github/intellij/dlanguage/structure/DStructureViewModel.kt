@@ -8,12 +8,15 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
-import io.github.intellij.dlanguage.psi.DLanguageTemplateMixinDeclaration
 import io.github.intellij.dlanguage.psi.DLanguageUnittest
 import io.github.intellij.dlanguage.psi.DlangPsiFile
 import io.github.intellij.dlanguage.psi.interfaces.UserDefinedType
-import io.github.intellij.dlanguage.psi.named.DLanguageFunctionDeclaration
+import io.github.intellij.dlanguage.psi.interfaces.VariableDeclaration
 import io.github.intellij.dlanguage.psi.named.DLanguageTemplateDeclaration
+import io.github.intellij.dlanguage.utils.AliasInitializer
+import io.github.intellij.dlanguage.utils.DeclaratorIdentifier
+import io.github.intellij.dlanguage.utils.FunctionDeclaration
+import io.github.intellij.dlanguage.utils.TemplateMixinDeclaration
 
 class DStructureViewModel(editor: Editor?, psiFile: PsiFile) :
     StructureViewModelBase(psiFile, editor, DStructureViewElement(psiFile)),
@@ -21,10 +24,13 @@ class DStructureViewModel(editor: Editor?, psiFile: PsiFile) :
 {
     init {
         withSuitableClasses(
-            DLanguageTemplateMixinDeclaration::class.java,
+            TemplateMixinDeclaration::class.java,
             DLanguageTemplateDeclaration::class.java,
             UserDefinedType::class.java,
-            DLanguageFunctionDeclaration::class.java,
+            FunctionDeclaration::class.java,
+            VariableDeclaration::class.java,
+            AliasInitializer::class.java,
+            DeclaratorIdentifier::class.java,
         )
         withSorters(Sorter.ALPHA_SORTER)
     }

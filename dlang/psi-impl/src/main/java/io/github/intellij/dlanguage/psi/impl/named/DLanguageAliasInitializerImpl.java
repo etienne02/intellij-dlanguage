@@ -1,12 +1,17 @@
 package io.github.intellij.dlanguage.psi.impl.named;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.navigation.ItemPresentation;
+import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiElementVisitor;
 import com.intellij.psi.ResolveState;
 import com.intellij.psi.scope.PsiScopeProcessor;
 import com.intellij.psi.stubs.IStubElementType;
 import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.ui.IconManager;
+import com.intellij.ui.icons.RowIcon;
+import io.github.intellij.dlanguage.DLanguage;
 import io.github.intellij.dlanguage.psi.DLanguageStorageClass;
 import io.github.intellij.dlanguage.psi.DLanguageTemplateParameters;
 import io.github.intellij.dlanguage.psi.DLanguageType;
@@ -19,11 +24,14 @@ import io.github.intellij.dlanguage.resolve.ScopeProcessorImpl;
 import io.github.intellij.dlanguage.stubs.DLanguageAliasInitializerStub;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
+import javax.swing.*;
 import java.util.List;
 
 import static io.github.intellij.dlanguage.psi.DlangTypes.ID;
 import static io.github.intellij.dlanguage.psi.DlangTypes.OP_EQ;
+import static io.github.intellij.dlanguage.psi.ElementPresentationUtilKt.addVisibility;
 
 public class DLanguageAliasInitializerImpl extends
     DNamedStubbedPsiElementBase<DLanguageAliasInitializerStub> implements DLanguageAliasInitializer {
@@ -81,7 +89,8 @@ public class DLanguageAliasInitializerImpl extends
         return getIdentifier();
     }
 
-    public boolean processDeclarations(final PsiScopeProcessor processor, final ResolveState state, final PsiElement lastParent, final PsiElement place) {
+    @Override
+    public boolean processDeclarations(final @NonNull PsiScopeProcessor processor, final @NonNull ResolveState state, final PsiElement lastParent, final @NonNull PsiElement place) {
         return ScopeProcessorImpl.INSTANCE.processDeclarations(this, processor, state, lastParent, place);
     }
 
@@ -90,6 +99,28 @@ public class DLanguageAliasInitializerImpl extends
         if (getType() != null)
             return new DAliasType(getIdentifier().getText(), getType().getDType());
         throw new IllegalStateException("Unreachable statement");
+    }
+
+    @Override
+    public ItemPresentation getPresentation() {
+        return ItemPresentationProviders.getItemPresentation(this);
+    }
+
+    @Override
+    public Icon getElementIcon(int flags) {
+        IconManager iconManager = IconManager.getInstance();
+        RowIcon baseIcon = iconManager.createLayeredIcon(this, getBaseIcon(), 0);
+        return addVisibility(this, flags, baseIcon);
+    }
+
+    @Override
+    protected @NotNull Icon getBaseIcon() {
+        return DLanguage.Icons.NODE_ALIAS;
+    }
+
+    @Override
+    public boolean isVisibilitySupported() {
+        return true;
     }
 
 }

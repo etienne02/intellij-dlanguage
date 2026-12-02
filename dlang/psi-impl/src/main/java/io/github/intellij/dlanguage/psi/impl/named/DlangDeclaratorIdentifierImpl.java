@@ -1,9 +1,16 @@
 package io.github.intellij.dlanguage.psi.impl.named;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.navigation.ItemPresentation;
+import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiElementVisitor;
+import com.intellij.psi.ResolveState;
+import com.intellij.psi.scope.PsiScopeProcessor;
 import com.intellij.psi.stubs.IStubElementType;
+import com.intellij.ui.IconManager;
+import com.intellij.ui.icons.RowIcon;
+import io.github.intellij.dlanguage.DLanguage;
 import io.github.intellij.dlanguage.psi.DLanguageAliasDeclaration;
 import io.github.intellij.dlanguage.psi.DlangTypes;
 import io.github.intellij.dlanguage.psi.DlangVisitor;
@@ -11,11 +18,15 @@ import io.github.intellij.dlanguage.psi.impl.DNamedStubbedPsiElementBase;
 import io.github.intellij.dlanguage.psi.named.DLanguageDeclaratorIdentifier;
 import io.github.intellij.dlanguage.psi.types.DType;
 import io.github.intellij.dlanguage.psi.types.DUnknownType;
+import io.github.intellij.dlanguage.resolve.ScopeProcessorImpl;
 import io.github.intellij.dlanguage.stubs.DLanguageDeclaratorIdentifierStub;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.swing.*;
 import java.util.Objects;
+
+import static io.github.intellij.dlanguage.psi.ElementPresentationUtilKt.addVisibility;
 
 public class DlangDeclaratorIdentifierImpl extends
     DNamedStubbedPsiElementBase<DLanguageDeclaratorIdentifierStub> implements
@@ -54,6 +65,15 @@ public class DlangDeclaratorIdentifierImpl extends
     }
 
     @Override
+    public boolean processDeclarations(@NotNull PsiScopeProcessor processor,
+                                       @NotNull ResolveState state,
+                                       PsiElement lastParent,
+                                       @NotNull PsiElement place) {
+        return ScopeProcessorImpl.INSTANCE.processDeclarations(this,processor,state,lastParent,place);
+    }
+
+
+    @Override
     @NotNull
     public DType getDType() {
         if (getParent() instanceof DLanguageAliasDeclaration dLanguageAliasDeclaration) {
@@ -62,4 +82,27 @@ public class DlangDeclaratorIdentifierImpl extends
         assert false : "Unreachable statement, alias in old form must be child of AliasDeclaration";
         return new DUnknownType();
     }
+
+    @Override
+    public ItemPresentation getPresentation() {
+        return ItemPresentationProviders.getItemPresentation(this);
+    }
+
+    @Override
+    public Icon getElementIcon(int flags) {
+        IconManager iconManager = IconManager.getInstance();
+        RowIcon baseIcon = iconManager.createLayeredIcon(this, getBaseIcon(), 0);
+        return addVisibility(this, flags, baseIcon);
+    }
+
+    @Override
+    protected @NotNull Icon getBaseIcon() {
+        return DLanguage.Icons.NODE_ALIAS;
+    }
+
+    @Override
+    public boolean isVisibilitySupported() {
+        return true;
+    }
+
 }

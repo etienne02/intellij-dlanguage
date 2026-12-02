@@ -43,20 +43,26 @@ object ScopeProcessorImpl {
         if (lastParent != null && lastParent.parent === element)
             return true
 
-        if (element.aliasInitializers.isNotEmpty()) {
-            for (varDeclaration in element.aliasInitializers) {
-                if(!varDeclaration.processDeclarations(processor, state, lastParent, place)) {
-                    return false
-                }
+        for (varDeclaration in element.declarations) {
+            if(!varDeclaration.processDeclarations(processor, state, lastParent, place)) {
+                return false
             }
         }
 
-        if (element.declaratorIdentifiers.isNotEmpty()) {
-            for (varDeclaration in element.declaratorIdentifiers) {
-                if (!processor.execute(varDeclaration, state)) {
-                    return false
-                }
-            }
+        return true
+    }
+
+    fun processDeclarations(element: DeclaratorIdentifier,
+                            processor: PsiScopeProcessor,
+                            state: ResolveState,
+                            lastParent: PsiElement?,
+                            place: PsiElement): Boolean {
+        // the element is in the alias declaration, so it can’t match to this declaration
+        if (lastParent != null && lastParent.parent === element)
+            return true
+
+        if (!processor.execute(element, state)) {
+            return false
         }
         return true
     }
@@ -104,7 +110,6 @@ object ScopeProcessorImpl {
         return processor.execute(element, state)
     }
 
-    @Suppress("UNUSED_PARAMETER")
     fun processDeclarations(element: AutoDeclaration,
                             processor: PsiScopeProcessor,
                             state: ResolveState,
@@ -123,7 +128,6 @@ object ScopeProcessorImpl {
         return true
     }
 
-    @Suppress("UNUSED_PARAMETER")
     fun processDeclarations(element: SpecifiedVariableDeclaration,
                             processor: PsiScopeProcessor,
                             state: ResolveState,
@@ -442,7 +446,11 @@ object ScopeProcessorImpl {
         // don’t process twice, we just processed this element
         if (lastParent != null && lastParent.parent === element)
             return true
-        return element.declaration?.processDeclarations(processor, state, lastParent, place) ?: true
+        for (declaration in element.declarations) {
+            if (!declaration.processDeclarations(processor, state, lastParent, place))
+                return false
+        }
+        return true
     }
 
     fun processDeclarations(element: FunctionDeclaration,

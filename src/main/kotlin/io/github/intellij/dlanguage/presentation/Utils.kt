@@ -3,7 +3,7 @@ package io.github.intellij.dlanguage.presentation
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNamedElement
 import io.github.intellij.dlanguage.DLanguage
-import io.github.intellij.dlanguage.psi.*
+import io.github.intellij.dlanguage.psi.DlangPsiFile
 import io.github.intellij.dlanguage.psi.interfaces.VariableDeclaration
 import io.github.intellij.dlanguage.structure.Visibility
 import io.github.intellij.dlanguage.utils.*
@@ -14,15 +14,6 @@ fun presentableName(psi: PsiElement?): String? = when (psi) {
     is Destructor -> "~this"
     is PsiNamedElement -> psi.name
     is AnonymousEnumDeclaration -> "<unnamed>"
-    is AutoDeclaration -> {
-        psi.autoAssignments.firstOrNull()?.name
-    }
-    is SpecifiedVariableDeclaration -> {
-        psi.identifierInitializers.firstOrNull()?.identifier?.text
-    }
-    is AliasDeclaration -> {
-        psi.aliasInitializers.filter { it.name != null }.joinToString(", ") { it.name!! }
-    }
     is Type -> {
         if (psi.basicType?.qualifiedIdentifier != null)
             if (psi.typeSuffixs.isNotEmpty())
@@ -74,7 +65,8 @@ fun getPresentationIcon(psi: PsiElement?): Icon? = when (psi) {
     is StructDeclaration -> DLanguage.Icons.NODE_STRUCT
     is UnionDeclaration -> DLanguage.Icons.NODE_UNION
     is VariableDeclaration -> DLanguage.Icons.NODE_FIELD
-    is AliasDeclaration -> DLanguage.Icons.NODE_ALIAS
+    is DeclaratorIdentifier,
+    is AliasInitializer -> DLanguage.Icons.NODE_ALIAS
     is TemplateMixinDeclaration -> DLanguage.Icons.NODE_MIXINDECL // mixin Template() { ... }
     is TemplateMixinStatement -> DLanguage.Icons.NODE_MIXIN // mixin Template!();
     is TemplateDeclaration -> DLanguage.Icons.NODE_FUNCTION

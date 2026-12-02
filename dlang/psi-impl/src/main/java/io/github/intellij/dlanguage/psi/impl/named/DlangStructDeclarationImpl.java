@@ -9,11 +9,15 @@ import com.intellij.psi.stubs.IStubElementType;
 import com.intellij.psi.util.PsiTreeUtil;
 import io.github.intellij.dlanguage.psi.*;
 import io.github.intellij.dlanguage.psi.impl.DNamedStubbedPsiElementBase;
+import io.github.intellij.dlanguage.psi.interfaces.VariableDeclaration;
+import io.github.intellij.dlanguage.psi.named.DLanguageFunctionDeclaration;
 import io.github.intellij.dlanguage.psi.named.DLanguageStructDeclaration;
 import io.github.intellij.dlanguage.resolve.ScopeProcessorImpl;
 import io.github.intellij.dlanguage.stubs.DLanguageStructDeclarationStub;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 import static io.github.intellij.dlanguage.psi.DlangTypes.KW_STRUCT;
 import static io.github.intellij.dlanguage.psi.DlangTypes.OP_SCOLON;
@@ -38,6 +42,35 @@ public class DlangStructDeclarationImpl extends
         if (visitor instanceof DlangVisitor) accept((DlangVisitor) visitor);
         else super.accept(visitor);
     }
+
+    @NotNull
+    @Override
+    public List<DLanguageFunctionDeclaration> getFunctions() {
+        // TODO return also parents functions (and use caching)
+        var body = getStructBody();
+        if (body == null)
+            return List.of();
+        return body.getDeclarations()
+            .stream()
+            .filter(it -> it instanceof DLanguageFunctionDeclaration func && func.getName() != null)
+            .map(it -> (DLanguageFunctionDeclaration) it)
+            .toList();
+    }
+
+    @NotNull
+    @Override
+    public List<VariableDeclaration> getFields() {
+        // TODO return also parents functions (and use caching)
+        var body = getStructBody();
+        if (body == null)
+            return List.of();
+        return body.getDeclarations()
+            .stream()
+            .filter(it -> it instanceof VariableDeclaration func && func.getName() != null)
+            .map(it -> (VariableDeclaration) it)
+            .toList();
+    }
+
 
     @Override
     @Nullable

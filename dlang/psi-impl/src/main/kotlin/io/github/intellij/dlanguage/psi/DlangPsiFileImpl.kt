@@ -14,6 +14,7 @@ import io.github.intellij.dlanguage.DLanguage
 import io.github.intellij.dlanguage.DlangFileType
 import io.github.intellij.dlanguage.index.DModuleIndex
 import io.github.intellij.dlanguage.psi.interfaces.Declaration
+import io.github.intellij.dlanguage.psi.interfaces.DeclarationsHolder
 import io.github.intellij.dlanguage.psi.named.DLanguageModuleDeclaration
 import io.github.intellij.dlanguage.resolve.PROCESSED_FILES_KEY
 import io.github.intellij.dlanguage.utils.getImportText
@@ -118,6 +119,18 @@ class DlangPsiFileImpl(viewProvider: FileViewProvider) : PsiFileBase(viewProvide
                 }
                 // processDeclaration may overwrite the declaration holder, so reset it before re-processing
                 processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, this)
+            }
+            else if (element is DeclarationsHolder) {
+                // Don’t reprocess the declaration we just processed.
+                if (lastParent != null && lastParent == element)
+                    continue
+                for (declaration in element.declarations) {
+                    if (!declaration.processDeclarations(processor, newState, lastParent, place)) {
+                        toContinue = false
+                    }
+                    // processDeclaration may overwrite the declaration holder, so reset it before re-processing
+                    processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, this)
+                }
             }
         }
         processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, null)

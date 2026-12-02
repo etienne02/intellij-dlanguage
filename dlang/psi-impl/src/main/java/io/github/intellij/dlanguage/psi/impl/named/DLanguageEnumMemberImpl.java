@@ -1,12 +1,17 @@
 package io.github.intellij.dlanguage.psi.impl.named;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.navigation.ItemPresentation;
+import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiElementVisitor;
 import com.intellij.psi.PsiWhiteSpace;
 import com.intellij.psi.impl.source.tree.LeafPsiElement;
 import com.intellij.psi.stubs.IStubElementType;
 import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.ui.IconManager;
+import com.intellij.ui.icons.RowIcon;
+import io.github.intellij.dlanguage.DLanguage;
 import io.github.intellij.dlanguage.documentation.psi.DlangDocComment;
 import io.github.intellij.dlanguage.psi.*;
 import io.github.intellij.dlanguage.psi.impl.DNamedStubbedPsiElementBase;
@@ -19,8 +24,11 @@ import io.github.intellij.dlanguage.stubs.DLanguageEnumMemberStub;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+
+import static io.github.intellij.dlanguage.psi.ElementPresentationUtilKt.addVisibility;
 
 public class DLanguageEnumMemberImpl extends
     DNamedStubbedPsiElementBase<DLanguageEnumMemberStub> implements DLanguageEnumMember {
@@ -80,6 +88,28 @@ public class DLanguageEnumMemberImpl extends
     @Nullable
     public PsiElement getNameIdentifier() {
         return getIdentifier();
+    }
+
+    @Override
+    public ItemPresentation getPresentation() {
+        return ItemPresentationProviders.getItemPresentation(this);
+    }
+
+    @Override
+    public Icon getElementIcon(int flags) {
+        IconManager iconManager = IconManager.getInstance();
+        RowIcon baseIcon = iconManager.createLayeredIcon(this, getBaseIcon(), 0);
+        return addVisibility(this, flags, baseIcon);
+    }
+
+    @Override
+    protected @NotNull Icon getBaseIcon() {
+        return DLanguage.Icons.NODE_ENUM_MEMBER;
+    }
+
+    @Override
+    public boolean isVisibilitySupported() {
+        return true;
     }
 
     @Override

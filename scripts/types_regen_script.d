@@ -82,7 +82,7 @@ static this() {
     types_children["AliasAssign"] = ["Type","OP_EQ"];
     types_extra_interfaces["AliasAssign"] = ["Declaration"];
     types_children["AliasDeclaration"] = ["DeclaratorIdentifier*","OP_COMMA","StorageClass*","KW_ALIAS", "Type", "OP_SCOLON", "AliasInitializer*"];
-    types_extra_interfaces["AliasDeclaration"] = ["Declaration"];
+    types_extra_interfaces["AliasDeclaration"] = ["DeclarationsHolder"];
     types_children["AliasThisDeclaration"] = ["KW_ALIAS", "Identifier", "KW_THIS", "OP_SCOLON"];
     types_extra_interfaces["AliasThisDeclaration"] = ["Declaration"];
     types_children["AlignAttribute"] = ["KW_ALIGN", "AssignExpression", "OP_PAR_RIGHT", "OP_PAR_LEFT"];
@@ -135,7 +135,7 @@ static this() {
     types_children["AttributeSpecifier"] = ["OP_COLON","Attribute","DeclarationBlock"];
     types_extra_interfaces["AttributeSpecifier"] = ["Declaration"];
     types_children["AutoDeclaration"] = ["StorageClass*","OP_COMMA*","OP_SCOLON","AutoAssignment*"];
-    types_extra_interfaces["AutoDeclaration"] = ["VariableDeclaration"];
+    types_extra_interfaces["AutoDeclaration"] = ["DeclarationsHolder", "DPsiCommentedElement"];
     types_children["BlockStatement"] = ["Statement*","OP_BRACES_RIGHT","OP_BRACES_LEFT"];
     types_extra_interfaces["BlockStatement"] = ["Statement"];
     types_children["BreakStatement"] = ["KW_BREAK","Identifier","OP_SCOLON"];
@@ -159,8 +159,8 @@ static this() {
     types_mixins["CommaExpression"] = "DLanguageCommaExpressionImplMixin";
     types_extra_interfaces["CommaExpression"] = ["Expression"];
     types_children["CompileCondition"] = [ "VersionCondition",  "DebugCondition", "StaticIfCondition"];
-    types_children["ConditionalDeclaration"] = ["CompileCondition", "Declaration*","OP_COLON","KW_ELSE","DeclarationBlock*"];
-    types_extra_interfaces["ConditionalDeclaration"] = ["Declaration"];
+    types_children["ConditionalDeclaration"] = ["CompileCondition", "OP_COLON","KW_ELSE","DeclarationBlock*"];
+    types_extra_interfaces["ConditionalDeclaration"] = ["DeclarationsHolder"];
     types_children["ConditionalStatement"] = ["CompileCondition", "Statement*", "KW_ELSE","OP_BRACES_RIGHT","OP_BRACES_LEFT"];
     types_extra_interfaces["ConditionalStatement"] = ["Statement"];
     types_children["Constraint"] = ["KW_IF","Expression*","OP_COMMA*", "OP_PAR_RIGHT","OP_PAR_LEFT"];
@@ -170,9 +170,10 @@ static this() {
     types_children["DebugCondition"] = ["KW_DEBUG","INTEGER_LITERAL", "Identifier", "OP_PAR_RIGHT","OP_PAR_LEFT"];
     types_children["DebugSpecification"] = ["KW_DEBUG","OP_EQ","Identifier", "INTEGER_LITERAL", "OP_SCOLON"];
     types_extra_interfaces["DebugSpecification"] = ["Declaration"];
-    types_children["DeclarationBlock"] = ["OP_BRACES_LEFT", "Declaration*", "OP_BRACES_RIGHT"];
-    types_children["DeclarationStatement"] = ["Declaration"];
-    types_extra_interfaces["DeclarationStatement"] = ["Statement"];
+    types_children["DeclarationBlock"] = ["OP_BRACES_LEFT", "OP_BRACES_RIGHT"];
+    types_extra_interfaces["DeclarationBlock"] = ["DeclarationsHolder"];
+    types_children["DeclarationStatement"] = [];
+    types_extra_interfaces["DeclarationStatement"] = ["Statement", "DeclarationsHolder"];
     types_children["DefaultStatement"] = ["KW_DEFAULT","OP_COLON","Statement*"];
     types_extra_interfaces["DefaultStatement"] = ["Statement"];
     types_children["DeleteExpression"] = ["KW_DELETE","Expression"];
@@ -335,7 +336,7 @@ static this() {
     types_children["SpecifiedFunctionBody"] = ["FunctionContract*", "KW_DO", "BlockStatement"];
     types_extra_interfaces["SpecifiedFunctionBody"] = ["FunctionBody"];
     types_children["SpecifiedVariableDeclaration"] = ["OP_SCOLON", "BasicType", "TypeSuffix*", "IdentifierInitializer*","OP_COMMA*","OP_EQ","FunctionBody","StorageClass*"];
-    types_extra_interfaces["SpecifiedVariableDeclaration"] = ["VariableDeclaration"];
+    types_extra_interfaces["SpecifiedVariableDeclaration"] = ["DeclarationsHolder", "DPsiCommentedElement"];
     types_children["StaticAssertDeclaration"] = ["StaticAssertStatement"];
     types_extra_interfaces["StaticAssertDeclaration"] = ["Declaration"];
     types_children["StaticAssertStatement"] = ["KW_STATIC","AssertExpression","OP_SCOLON"];
@@ -348,7 +349,8 @@ static this() {
     types_extra_interfaces["StaticForeachDeclaration"] = ["Declaration", "Foreach"];
     types_children["StaticIfCondition"] = ["StaticIfCondition","Expression","OP_PAR_RIGHT","OP_PAR_LEFT"];
     types_children["StorageClass"] = ["AtAttribute","Deprecated","AlignAttribute","LinkageAttribute","KW_SYNCHRONIZED","KW_ABSTRACT","KW_CONST","KW_IMMUTABLE","KW_AUTO","KW_ENUM","KW_EXTERN","KW_FINAL","KW_INOUT","KW_NOTHROW","KW_OVERRIDE","KW_PURE","KW_REF","KW___GSHARED","KW_SCOPE","KW_STATIC","KW_THROW"];
-    types_children["StructBody"] = ["OP_BRACES_RIGHT","OP_BRACES_LEFT","Declaration*"];
+    types_children["StructBody"] = ["OP_BRACES_RIGHT","OP_BRACES_LEFT"];
+    types_extra_interfaces["StructBody"] = ["DeclarationsHolder"];
     types_children["StructInitializer"] = ["OP_BRACES_LEFT", "StructMemberInitializer*", "OP_COMMA*", "OP_BRACES_RIGHT",];
     types_children["StructMemberInitializer"] = ["Identifier","OP_COLON","Expression", "ArrayLiteral", "StructInitializer"];
     types_children["SwitchStatement"] = ["KW_SWITCH","OP_PAR_RIGHT","OP_PAR_LEFT","AssignExpression*","OP_COMMA*","Statement","DebugSpecification"];

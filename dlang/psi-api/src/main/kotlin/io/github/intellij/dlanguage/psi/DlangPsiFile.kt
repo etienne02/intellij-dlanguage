@@ -1,12 +1,13 @@
 package io.github.intellij.dlanguage.psi
 
 import com.intellij.psi.PsiFile
+import io.github.intellij.dlanguage.psi.interfaces.DeclarationsHolder
 
 /**
  * @author Samael Bate (singingbush)
  * created on 15/02/2022
  */
-interface DlangPsiFile : PsiFile {
+interface DlangPsiFile : PsiFile, DeclarationsHolder {
 
     /**
      * D module names are, by default, the file name with the path and extension stripped off.
