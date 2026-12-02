@@ -1,6 +1,7 @@
 package io.github.intellij.dlanguage.psi.named;
 
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.PsiQualifiedNamedElement;
 import com.intellij.psi.StubBasedPsiElement;
 import io.github.intellij.dlanguage.psi.DLanguageBaseClassList;
 import io.github.intellij.dlanguage.psi.DLanguageConstraint;
@@ -17,8 +18,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 
-public interface DLanguageInterfaceDeclaration extends PsiElement, DNamedElement, Declaration, UserDefinedType,
+public interface DLanguageInterfaceDeclaration extends PsiQualifiedNamedElement, DNamedElement, Declaration, UserDefinedType,
     StubBasedPsiElement<DLanguageInterfaceDeclarationStub>, HasMembers<DLanguageInterfaceDeclarationStub> {
+
+    @NotNull
+    List<DLanguageFunctionDeclaration> getAllFunctions();
+
     @Nullable
     PsiElement getKW_INTERFACE();
 

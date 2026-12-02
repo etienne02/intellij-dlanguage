@@ -14,7 +14,7 @@ import com.intellij.openapi.roots.ModuleRootManager
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.vfs.VirtualFile
 import io.github.intellij.dlanguage.utils.DToolsNotificationAction
-import io.github.intellij.dlanguage.utils.DUtil
+import io.github.intellij.dlanguage.utils.DPsiTreeUtil
 import io.github.intellij.dub.Dub
 import io.github.intellij.dub.service.DubBinaryPathProvider
 import java.nio.file.Paths
@@ -123,23 +123,23 @@ class DlangRunDubState internal constructor(
         if (config.isVerbose) {
             cmd.addParameter("-v")
         }
-        if (DUtil.isNotNullOrEmpty(config.tfArch)) {
+        if (DPsiTreeUtil.isNotNullOrEmpty(config.tfArch)) {
             cmd.addParameter("--arch")
             cmd.addParameter(config.tfArch!!)
         }
-        if (DUtil.isNotNullOrEmpty(config.tfBuild)) {
+        if (DPsiTreeUtil.isNotNullOrEmpty(config.tfBuild)) {
             cmd.addParameter("--build")
             cmd.addParameter(config.tfBuild!!)
         }
-        if (DUtil.isNotNullOrEmpty(config.tfConfig)) {
+        if (DPsiTreeUtil.isNotNullOrEmpty(config.tfConfig)) {
             cmd.addParameter("--config")
             cmd.addParameter(config.tfConfig!!)
         }
-        if (DUtil.isNotNullOrEmpty(config.tfDebug)) {
+        if (DPsiTreeUtil.isNotNullOrEmpty(config.tfDebug)) {
             cmd.addParameter("--debug")
             cmd.addParameter(config.tfDebug!!)
         }
-        if (DUtil.isNotNullOrEmpty(config.tfCompiler)) {
+        if (DPsiTreeUtil.isNotNullOrEmpty(config.tfCompiler)) {
             cmd.addParameter("--compiler")
             cmd.addParameter(config.tfCompiler!!)
         }
@@ -158,7 +158,7 @@ class DlangRunDubState internal constructor(
             cmd.addParameter("--build-mode")
             cmd.addParameter("singleFile")
         }
-        if (DUtil.isNotNullOrEmpty(config.additionalParams)) {
+        if (DPsiTreeUtil.isNotNullOrEmpty(config.additionalParams)) {
             cmd.addParameters(
                 Arrays.asList(
                     *config.additionalParams!!.split("\\s".toRegex()).dropLastWhile { it.isEmpty() }

@@ -24,7 +24,6 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.createSmartPointer
 import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.psi.util.childrenOfType
 import io.github.intellij.dlanguage.DLanguage
 import io.github.intellij.dlanguage.documentation.psi.DlangDocComment
 import io.github.intellij.dlanguage.features.documentation.DDocGenerator
@@ -74,7 +73,7 @@ class DInlineDocumentationProvider: InlineDocumentationProvider {
         val result = mutableListOf<InlineDocumentation>()
         PsiTreeUtil.processElements(file) {
             val declaration = it as? Declaration
-            val comments = declaration?.childrenOfType<DlangDocComment>()
+            val comments = declaration?.docComments
             if (!comments.isNullOrEmpty()) {
                 result.add(DInlineDocumentation(comments, declaration))
             }
@@ -90,7 +89,7 @@ class DInlineDocumentationProvider: InlineDocumentationProvider {
         val comment = PsiTreeUtil.getParentOfType(file.findElementAt(textRange.startOffset), DlangDocComment::class.java) ?: return null
         if (comment.textRange == textRange) {
             val declaration = comment.owner as? Declaration ?: return null
-            val comments = declaration.childrenOfType<DlangDocComment>()
+            val comments = declaration.docComments
             if (comments.isEmpty()) return null
             return DInlineDocumentation(comments, declaration)
         }

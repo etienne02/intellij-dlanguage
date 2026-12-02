@@ -3,37 +3,30 @@ package io.github.intellij.dlanguage.utils
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.util.SmartList
 import io.github.intellij.dlanguage.psi.DLanguageTemplateMixin
 import io.github.intellij.dlanguage.psi.interfaces.DNamedElement
 import io.github.intellij.dlanguage.psi.interfaces.Declaration
-import io.github.intellij.dlanguage.psi.named.*
-import java.util.*
+import io.github.intellij.dlanguage.psi.interfaces.DeclarationsHolder
+import io.github.intellij.dlanguage.psi.named.DLanguageClassDeclaration
+import io.github.intellij.dlanguage.psi.named.DLanguageStructDeclaration
+import io.github.intellij.dlanguage.psi.named.DLanguageTemplateDeclaration
+import io.github.intellij.dlanguage.psi.named.DLanguageUnionDeclaration
+import org.jetbrains.annotations.NotNull
+import org.jetbrains.annotations.Unmodifiable
 
 /**
  * General util class. Provides methods for finding named nodes in the Psi tree.
  */
-object DUtil {
-    /**
-     * Tells whether a named node is a definition node based on its context.
-     *
-     *
-     * Precondition: Element is in a DLanguage file.
-     */
-    fun definitionNode(e: PsiNamedElement): Boolean {
-        return e is Declaration
-    }
-
+object DPsiTreeUtil {
     /**
      * Tells whether a node is a definition node based on its context.
      */
     fun definitionNode(node: ASTNode): Boolean {
         val element = node.psi
-        return element is PsiNamedElement && definitionNode(
-            element
-        )
+        return element is Declaration
     }
 
     @JvmStatic
@@ -98,30 +91,24 @@ object DUtil {
         return getPrevSiblingOfType(child.treePrev, type, excluded)
     }
 
-    fun getPrevSiblingOfTypes(
-        child: ASTNode?,
-        newHashSet: HashSet<IElementType?>,
-        excluded: HashSet<IElementType?>?
-    ): ASTNode? {
-        if (child == null) return null
-        if (newHashSet.contains(child.elementType)) {
-            return child
-        }
-        if (excluded != null && excluded.contains(child.elementType)) {
-            return null
-        }
-        return getPrevSiblingOfTypes(child.treePrev, newHashSet, excluded)
-    }
 
-    @JvmStatic
-    fun <T : PsiElement?> findParentOfType(element: PsiElement, className: Class<T>): T? {
-        if (className.isInstance(element)) {
-            return element as T
+    fun getChildrenDeclarations(element: PsiElement?): @Unmodifiable @NotNull List<Declaration> {
+        var element = element?.firstChild
+        var result: MutableList<Declaration>? = null
+        while (element != null) {
+            if (element is Declaration) {
+                if (result == null)
+                    result = SmartList<Declaration>()
+                result.add(element)
+            }
+            else if (element is DeclarationsHolder) {
+                if (result == null)
+                    result = SmartList<Declaration>()
+                result.addAll(element.declarations)
+            }
+            element = element.nextSibling
         }
-
-        return Optional.ofNullable(element.parent)
-            .map { parent: PsiElement -> findParentOfType(parent, className) }
-            .orElse(null)
+        return result?: listOf()
     }
 
     /**

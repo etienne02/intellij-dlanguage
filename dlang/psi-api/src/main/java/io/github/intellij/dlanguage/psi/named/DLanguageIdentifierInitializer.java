@@ -7,12 +7,13 @@ import io.github.intellij.dlanguage.psi.DLanguageInitializer;
 import io.github.intellij.dlanguage.psi.DLanguageTemplateParameters;
 import io.github.intellij.dlanguage.psi.interfaces.DNamedElement;
 import io.github.intellij.dlanguage.psi.interfaces.DPsiCommentedElement;
-import io.github.intellij.dlanguage.psi.interfaces.DTypedElement;
+import io.github.intellij.dlanguage.psi.interfaces.VariableDeclaration;
 import io.github.intellij.dlanguage.stubs.DLanguageIdentifierInitializerStub;
 import org.jetbrains.annotations.Nullable;
 
 
-public interface DLanguageIdentifierInitializer extends PsiElement, DNamedElement, DTypedElement, DPsiCommentedElement,
+public interface DLanguageIdentifierInitializer extends PsiElement, DNamedElement, VariableDeclaration,
+    DPsiCommentedElement,
     StubBasedPsiElement<DLanguageIdentifierInitializerStub> {
 
     @Nullable

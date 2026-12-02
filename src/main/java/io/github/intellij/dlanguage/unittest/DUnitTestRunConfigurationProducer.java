@@ -10,7 +10,7 @@ import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import io.github.intellij.dlanguage.DlangWritingAccessProvider;
 import io.github.intellij.dlanguage.psi.DlangPsiFile;
-import io.github.intellij.dlanguage.utils.DUtil;
+import io.github.intellij.dlanguage.utils.DPsiTreeUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,7 +50,7 @@ public class DUnitTestRunConfigurationProducer extends LazyRunConfigurationProdu
                 !DlangWritingAccessProvider.isInDLanguageSdkOrDLanguagePackagesFolder(psiFile.getProject(), virtualFile)) {
 
             // only run this producer if is test file
-            if (DUtil.isDunitTestFile(psiFile)) {
+            if (DPsiTreeUtil.isDunitTestFile(psiFile)) {
                 return virtualFile;
             } else {
                 return null;

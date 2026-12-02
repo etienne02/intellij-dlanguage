@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import static io.github.intellij.dlanguage.utils.DUtil.isNotNullOrEmpty;
+import static io.github.intellij.dlanguage.utils.DPsiTreeUtil.isNotNullOrEmpty;
 
 /**
  * Process wrapper for DCD Server.  Implements ModuleComponent so destruction of processes coincides with closing projects.

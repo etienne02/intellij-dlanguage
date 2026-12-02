@@ -1,12 +1,17 @@
 package io.github.intellij.dlanguage.psi.impl.named;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.navigation.ItemPresentation;
+import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiElementVisitor;
 import com.intellij.psi.ResolveState;
 import com.intellij.psi.scope.PsiScopeProcessor;
 import com.intellij.psi.stubs.IStubElementType;
 import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.ui.IconManager;
+import com.intellij.ui.icons.RowIcon;
+import io.github.intellij.dlanguage.DLanguage;
 import io.github.intellij.dlanguage.psi.*;
 import io.github.intellij.dlanguage.psi.impl.DNamedStubbedPsiElementBase;
 import io.github.intellij.dlanguage.psi.interfaces.FunctionBody;
@@ -19,7 +24,10 @@ import io.github.intellij.dlanguage.stubs.DLanguageFunctionDeclarationStub;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.swing.*;
 import java.util.List;
+
+import static io.github.intellij.dlanguage.psi.ElementPresentationUtilKt.addVisibility;
 
 /**
  * Created by francis on 7/14/2017.
@@ -110,6 +118,28 @@ public class DLanguageFunctionDeclarationImpl extends
     @Override
     public boolean processDeclarations(@NotNull final PsiScopeProcessor processor, @NotNull final ResolveState state, final PsiElement lastParent, @NotNull final PsiElement place) {
         return ScopeProcessorImpl.INSTANCE.processDeclarations(this,processor, state, lastParent, place);
+    }
+
+    @Override
+    public ItemPresentation getPresentation() {
+        return ItemPresentationProviders.getItemPresentation(this);
+    }
+
+    @Override
+    public Icon getElementIcon(int flags) {
+        IconManager iconManager = IconManager.getInstance();
+        RowIcon baseIcon = iconManager.createLayeredIcon(this, getBaseIcon(), 0);
+        return addVisibility(this, flags, baseIcon);
+    }
+
+    @Override
+    protected @NotNull Icon getBaseIcon() {
+        return DLanguage.Icons.NODE_FUNCTION;
+    }
+
+    @Override
+    public boolean isVisibilitySupported() {
+        return true;
     }
 
     @Override

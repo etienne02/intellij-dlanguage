@@ -1,6 +1,8 @@
 package io.github.intellij.dlanguage.psi.impl.named;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.navigation.ItemPresentation;
+import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.openapi.progress.ProgressIndicatorProvider;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiElementVisitor;
@@ -8,9 +10,14 @@ import com.intellij.psi.ResolveState;
 import com.intellij.psi.scope.PsiScopeProcessor;
 import com.intellij.psi.stubs.IStubElementType;
 import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.ui.IconManager;
+import com.intellij.ui.icons.RowIcon;
+import io.github.intellij.dlanguage.DLanguage;
 import io.github.intellij.dlanguage.psi.*;
 import io.github.intellij.dlanguage.psi.impl.DNamedStubbedPsiElementBase;
+import io.github.intellij.dlanguage.psi.interfaces.VariableDeclaration;
 import io.github.intellij.dlanguage.psi.named.DLanguageClassDeclaration;
+import io.github.intellij.dlanguage.psi.named.DLanguageFunctionDeclaration;
 import io.github.intellij.dlanguage.psi.named.DLanguageInterfaceDeclaration;
 import io.github.intellij.dlanguage.psi.types.UserDefinedDType;
 import io.github.intellij.dlanguage.resolve.ScopeProcessorImpl;
@@ -18,11 +25,13 @@ import io.github.intellij.dlanguage.stubs.DLanguageClassDeclarationStub;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 
 import static io.github.intellij.dlanguage.psi.DlangTypes.KW_CLASS;
 import static io.github.intellij.dlanguage.psi.DlangTypes.OP_COLON;
+import static io.github.intellij.dlanguage.psi.ElementPresentationUtilKt.addVisibility;
 
 public class DlangClassDeclarationImpl extends
     DNamedStubbedPsiElementBase<DLanguageClassDeclarationStub> implements
@@ -44,6 +53,34 @@ public class DlangClassDeclarationImpl extends
     public void accept(@NotNull final PsiElementVisitor visitor) {
         if (visitor instanceof DlangVisitor) accept((DlangVisitor) visitor);
         else super.accept(visitor);
+    }
+
+    @NotNull
+    @Override
+    public List<DLanguageFunctionDeclaration> getAllFunctions() {
+        // TODO return also parents functions (and use caching)
+        var body = getStructBody();
+        if (body == null)
+            return List.of();
+        return body.getDeclarations()
+            .stream()
+            .filter(it -> it instanceof DLanguageFunctionDeclaration func && func.getName() != null)
+            .map(it -> (DLanguageFunctionDeclaration) it)
+            .toList();
+    }
+
+    @NotNull
+    @Override
+    public List<VariableDeclaration> getAllFields() {
+        // TODO return also parents functions (and use caching)
+        var body = getStructBody();
+        if (body == null)
+            return List.of();
+        return body.getDeclarations()
+            .stream()
+            .filter(it -> it instanceof VariableDeclaration func && func.getName() != null)
+            .map(it -> (VariableDeclaration) it)
+            .toList();
     }
 
     @Nullable
@@ -137,6 +174,28 @@ public class DlangClassDeclarationImpl extends
 
     public boolean processDeclarations(@NotNull final PsiScopeProcessor processor, @NotNull final ResolveState state, final PsiElement lastParent, @NotNull final PsiElement place) {
         return ScopeProcessorImpl.INSTANCE.processDeclarations(this, processor, state, lastParent, place);
+    }
+
+    @Override
+    public ItemPresentation getPresentation() {
+        return ItemPresentationProviders.getItemPresentation(this);
+    }
+
+    @Override
+    public Icon getElementIcon(int flags) {
+        IconManager iconManager = IconManager.getInstance();
+        RowIcon baseIcon = iconManager.createLayeredIcon(this, getBaseIcon(), 0);
+        return addVisibility(this, flags, baseIcon);
+    }
+
+    @Override
+    protected @NotNull Icon getBaseIcon() {
+        return DLanguage.Icons.NODE_CLASS;
+    }
+
+    @Override
+    public boolean isVisibilitySupported() {
+        return true;
     }
 
     @Nullable

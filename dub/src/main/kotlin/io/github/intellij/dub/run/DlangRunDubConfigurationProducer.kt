@@ -11,7 +11,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import io.github.intellij.dlanguage.DlangWritingAccessProvider
 import io.github.intellij.dlanguage.psi.DlangPsiFile
-import io.github.intellij.dlanguage.utils.DUtil
+import io.github.intellij.dlanguage.utils.DPsiTreeUtil
 
 class DlangRunDubConfigurationProducer : LazyRunConfigurationProducer<DlangRunDubConfiguration>() {
     private val runDubConfigurationType: DlangRunDubConfigurationType = DlangRunDubConfigurationType()
@@ -26,7 +26,7 @@ class DlangRunDubConfigurationProducer : LazyRunConfigurationProducer<DlangRunDu
         ) {
 
             // don't try to run this producer if is a test file
-            if (DUtil.isDunitTestFile(psiFile)) {
+            if (DPsiTreeUtil.isDunitTestFile(psiFile)) {
                 log.debug(psiFile.getName() + " is a dunit test file")
                 null
             } else {

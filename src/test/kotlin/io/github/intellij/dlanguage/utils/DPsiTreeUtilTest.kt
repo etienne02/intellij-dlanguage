@@ -1,13 +1,13 @@
 package io.github.intellij.dlanguage.utils
 
-import io.github.intellij.dlanguage.utils.DUtil.isValidDlangFileName
+import io.github.intellij.dlanguage.utils.DPsiTreeUtil.isValidDlangFileName
 import junit.framework.TestCase
 
 /**
  * @author Samael Bate (singingbush)
  * created on 27/10/2019
  */
-class DUtilTest : TestCase() {
+class DPsiTreeUtilTest : TestCase() {
     fun testIsValidDlangFileName() {
         assertFalse("should handle empty string", isValidDlangFileName(""))
 

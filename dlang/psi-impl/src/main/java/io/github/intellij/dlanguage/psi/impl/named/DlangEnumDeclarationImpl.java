@@ -13,10 +13,13 @@ import io.github.intellij.dlanguage.psi.DlangTypes;
 import io.github.intellij.dlanguage.psi.DlangVisitor;
 import io.github.intellij.dlanguage.psi.impl.DNamedStubbedPsiElementBase;
 import io.github.intellij.dlanguage.psi.named.DLanguageEnumDeclaration;
+import io.github.intellij.dlanguage.psi.named.DLanguageEnumMember;
 import io.github.intellij.dlanguage.resolve.ScopeProcessorImpl;
 import io.github.intellij.dlanguage.stubs.DLanguageEnumDeclarationStub;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class DlangEnumDeclarationImpl extends
     DNamedStubbedPsiElementBase<DLanguageEnumDeclarationStub> implements
@@ -37,6 +40,15 @@ public class DlangEnumDeclarationImpl extends
     public void accept(@NotNull final PsiElementVisitor visitor) {
         if (visitor instanceof DlangVisitor) accept((DlangVisitor) visitor);
         else super.accept(visitor);
+    }
+
+    @Override
+    @NotNull
+    public List<DLanguageEnumMember> getFields() {
+        var body = getEnumBody();
+        if (body == null)
+            return List.of();
+        return body.getEnumMembers();
     }
 
     @Override

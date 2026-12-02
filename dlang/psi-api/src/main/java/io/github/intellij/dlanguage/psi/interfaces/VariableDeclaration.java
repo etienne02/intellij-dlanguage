@@ -1,4 +1,4 @@
 package io.github.intellij.dlanguage.psi.interfaces;
 
-public interface VariableDeclaration extends Declaration {
+public interface VariableDeclaration extends Declaration, DNamedElement, DTypedElement {
 }

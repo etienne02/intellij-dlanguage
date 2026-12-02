@@ -24,7 +24,7 @@ import com.intellij.psi.PsiFile;
 import io.github.intellij.dlanguage.DlangSdkType;
 import io.github.intellij.dlanguage.highlighting.annotation.DProblem;
 import io.github.intellij.dlanguage.settings.ToolKey;
-import io.github.intellij.dlanguage.utils.DUtil;
+import io.github.intellij.dlanguage.utils.DPsiTreeUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -78,7 +78,7 @@ public class DScanner implements DlangLinter {
 
         final String flags = ToolKey.DSCANNER_KEY.getFlags();
 
-        if (DUtil.isNotNullOrEmpty(flags)) {
+        if (DPsiTreeUtil.isNotNullOrEmpty(flags)) {
             args.addAll(flags);
         }
 

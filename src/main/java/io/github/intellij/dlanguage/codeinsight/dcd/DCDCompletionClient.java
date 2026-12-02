@@ -15,7 +15,7 @@ import com.intellij.psi.PsiFile;
 import com.intellij.util.PathUtil;
 import io.github.intellij.dlanguage.codeinsight.dcd.completions.TextCompletion;
 import io.github.intellij.dlanguage.settings.ToolKey;
-import io.github.intellij.dlanguage.utils.DUtil;
+import io.github.intellij.dlanguage.utils.DPsiTreeUtil;
 import io.github.intellij.dlanguage.codeinsight.dcd.completions.Completion;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNull;
@@ -102,7 +102,7 @@ public final class DCDCompletionClient {
 
         // todo: consider ditching DCD Client flags. It typically causes problems for users anyway and are probably
         // best left empty
-        if (DUtil.isNotNullOrEmpty(flags)) {
+        if (DPsiTreeUtil.isNotNullOrEmpty(flags)) {
             Arrays.stream(flags.split(","))
                 .forEach(flag -> commandLine.addParameters("-I", flag));
         }
