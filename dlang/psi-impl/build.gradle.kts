@@ -25,13 +25,15 @@ tasks.generateLexer {
 }
 
 val regenOutputTargetBase = "build/generated/sources/rdmd-parser/java/main"
+val scriptPath = "${rootProject.projectDir}/scripts/types_regen_script.d"
 
 val generatePsiImplementation = tasks.register<Exec>("generatePsiImplementation") {
     description = "Generate PSI implementation classes using rdmd"
+    inputs.files(scriptPath)
     outputs.dir(regenOutputTargetBase)
     workingDir(regenOutputTargetBase)
     executable("rdmd")
-    args("${rootProject.projectDir}/scripts/types_regen_script.d", "Implementation")
+    args(scriptPath, "Implementation")
     doLast {
         println(standardOutput)
         println("Dlang psi-impl PSI Implementation generated using rdmd")

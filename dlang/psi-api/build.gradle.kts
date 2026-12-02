@@ -16,13 +16,15 @@ repositories {
 }
 
 val regenOutputTargetBase = "build/generated/sources/rdmd-parser/java/main"
+val scriptPath = "${rootProject.projectDir}/scripts/types_regen_script.d"
 
 val generatePsiInterfaces = tasks.register<Exec>("generatePsiInterfaces") {
     description = "Generate PSI interfaces using rdmd"
+    inputs.files(scriptPath)
     outputs.dir(regenOutputTargetBase)
     workingDir(regenOutputTargetBase)
     executable("rdmd")
-    args("${rootProject.projectDir}/scripts/types_regen_script.d", "Interface")
+    args(scriptPath, "Interface")
     doLast {
         println(standardOutput)
         println("Dlang psi-api PSI Interfaces generated using rdmd")
