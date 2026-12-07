@@ -24,7 +24,7 @@ abstract class DLanguageFundamentalTypePropertyExpressionImplMixin(node: ASTNode
             "alignof",
             "sizeof" -> DPrimitiveType.fromText("uint") // TODO actually it is a size_t
             "mangleof",
-            "stringof" -> DArrayType(DPrimitiveType.fromText("char"), null) // TODO it is immutable(char) array
+            "stringof" -> DArrayType(DPrimitiveType.CHAR, null) // TODO it is immutable(char) array
             "min",
             "max" -> if (isIntOrFloatType(qualifierType)) qualifierType else null
             "infinity",
@@ -36,7 +36,7 @@ abstract class DLanguageFundamentalTypePropertyExpressionImplMixin(node: ASTNode
             "max_10_exp",
             "max_exp",
             "min_10_exp",
-            "min_exp"  -> DPrimitiveType.fromText("int")
+            "min_exp"  -> DPrimitiveType.INT
             // TODO others (specs are not clear enough)
             else -> null
         }

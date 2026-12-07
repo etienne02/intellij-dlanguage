@@ -33,37 +33,37 @@ abstract class DLanguageLiteralExpressionImplMixin(node: ASTNode) : ASTWrapperPs
             return null
         }
         if (kW_NULL != null) {
-            return DPrimitiveType.fromText("null")
+            return DPrimitiveType.NULL
         }
         if (kW_TRUE != null || kW_FALSE != null) {
-            return DPrimitiveType.fromText("bool")
+            return DPrimitiveType.BOOL
         }
         if (integeR_LITERAL != null) {
             val text = integeR_LITERAL!!.text
             val intValue = getLongValue(text)
             if (text.endsWith("uL") || text.endsWith("UL") || text.endsWith("Lu") || text.endsWith("LU")) {
-                return DPrimitiveType.fromText("ulong")
+                return DPrimitiveType.ULONG
             } else if (text.endsWith("u") || text.endsWith("U")) {
                 if (intValue <= 4_294_967_295U)
-                    return DPrimitiveType.fromText("uint")
-                return DPrimitiveType.fromText("ulong")
+                    return DPrimitiveType.UINT
+                return DPrimitiveType.ULONG
             } else if (text.endsWith("L")) {
                 if ((DPsiLiteralUtil.isHexadecimal(text) || DPsiLiteralUtil.isBinary(text)) && intValue > DPsiLiteralUtil.SIGNED_LONG_MAX.toULong())
-                    return DPrimitiveType.fromText("ulong")
+                    return DPrimitiveType.ULONG
                 // if a regular long (not binary not hex) is declared a higher limit than 9_223_372_036_854_775_807L,
                 // then it’s an overflow, an error should be reported
-                return DPrimitiveType.fromText("long")
+                return DPrimitiveType.LONG
             } else {
                 // no extension
                 if (intValue <= 2_147_483_647U)
-                    return  DPrimitiveType.fromText("int")
+                    return  DPrimitiveType.INT
                 // binary and hexadecimal value can be uint even without a suffix
                 if ((DPsiLiteralUtil.isHexadecimal(text) || DPsiLiteralUtil.isBinary(text)) && intValue <= 4_294_967_295U) {
-                    return DPrimitiveType.fromText("uint")
+                    return DPrimitiveType.UINT
                 }
                 if (intValue <= DPsiLiteralUtil.SIGNED_LONG_MAX.toULong())
-                    return DPrimitiveType.fromText("long")
-                return DPrimitiveType.fromText("ulong")
+                    return DPrimitiveType.LONG
+                return DPrimitiveType.ULONG
             }
         }
         if (floaT_LITERAL != null) {
@@ -71,25 +71,25 @@ abstract class DLanguageLiteralExpressionImplMixin(node: ASTNode) : ASTWrapperPs
             if (last == 'i') {
                 val preLast = floaT_LITERAL!!.text[floaT_LITERAL!!.text.lastIndex - 1]
                 return when (preLast) {
-                    'f', 'F' -> DPrimitiveType.fromText("ifloat")
-                    'L' -> DPrimitiveType.fromText("ireal")
-                    else -> DPrimitiveType.fromText("idouble")
+                    'f', 'F' -> DPrimitiveType.IFLOAT
+                    'L' -> DPrimitiveType.IREAL
+                    else -> DPrimitiveType.IDOUBLE
                 }
             }
             return when (last) {
-                'f', 'F' -> DPrimitiveType.fromText("float")
-                'L' -> DPrimitiveType.fromText("real")
-                else -> DPrimitiveType.fromText("double")
+                'f', 'F' -> DPrimitiveType.FLOAT
+                'L' -> DPrimitiveType.REAL
+                else -> DPrimitiveType.DOUBLE
             }
         }
         if (characteR_LITERAL != null) {
             // TODO dchar and wchar (need to check the char value to determine his real type)
-            return DPrimitiveType.fromText("char")
+            return DPrimitiveType.CHAR
         }
         if (alternatE_WYSIWYG_STRINGs.isNotEmpty() || doublE_QUOTED_STRINGs.isNotEmpty() ||
             wysiwyG_STRINGs.isNotEmpty() || delimiteD_STRINGs.isNotEmpty() || tokeN_STRINGs.isNotEmpty() ||
             heX_STRINGs.isNotEmpty()) {
-            return DArrayType(DPrimitiveType.fromText("char"), null) // TODO immutable (and handle wstring and dstring)
+            return DArrayType(DPrimitiveType.CHAR, null) // TODO immutable (and handle wstring and dstring)
         }
         return null
     }

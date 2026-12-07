@@ -31,7 +31,7 @@ class DPrimitiveType private constructor(val name: String) : DType {
         val IREAL = DPrimitiveType("ireal")
 
         // not existing actually but represent a null pointer
-        private val NULL = DPrimitiveType("null")
+        val NULL = DPrimitiveType("null")
 
         @JvmStatic
         fun fromText(text: String): DPrimitiveType {
