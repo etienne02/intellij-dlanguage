@@ -85,6 +85,14 @@ class AutoValueAssignmentTypeTest : LightPlatformCodeInsightFixture4TestCase() {
     }
 
     @Test
+    fun testUniformConstructionBuiltinScalarType() {
+        doTest("short", """auto expr = short(1);""")
+        doTest("short", """auto expr = short(1L);""")
+        doTest("double", """short a; auto expr = double(a);""")
+        doTest("byte", """auto expr = byte(128);""")
+    }
+
+    @Test
     fun testTypeofExpression() {
         doTest("int", """int i; auto expr = typeof(i);""")
         doTest("A", """class A{} A i; auto expr = typeof(i);""")

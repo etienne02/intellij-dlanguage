@@ -5477,7 +5477,7 @@ internal class DLangParser(private val builder: PsiBuilder) {
         // FundamentalType . Identifier | FundamentalType ( NamedArgumentList )
         if (isBuiltinType(i)) {
             val m = builder.mark()
-            advance()
+            parseBuiltinType()
             if (currentIs(DlangTypes.OP_DOT)) {
                 advance()
                 expect(DlangTypes.ID)
@@ -5493,7 +5493,7 @@ internal class DLangParser(private val builder: PsiBuilder) {
                 m.drop()
                 return null
             }
-            exit_section_modified(builder, m, DlangTypes.FUNDAMENTAL_TYPE_PROPERTY_EXPRESSION, true)
+            m.done(DlangTypes.FUNDAMENTAL_TYPE_PROPERTY_EXPRESSION)
             return m
         }
 

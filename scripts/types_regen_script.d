@@ -199,10 +199,10 @@ static this() {
     types_children["Finally"] = ["KW_FINALLY", "Statement"];
     types_children["FinalSwitchStatement"] = ["KW_FINAL", "SwitchStatement"];
     types_extra_interfaces["FinalSwitchStatement"] = ["Statement"];
-    types_children["FundamentalTypeConstructExpression"] = ["BasicType", "OP_PAR_LEFT", "NamedArgumentList", "OP_PAR_RIGHT"];
+    types_children["FundamentalTypeConstructExpression"] = ["BuiltinType", "OP_PAR_LEFT", "NamedArgumentList", "OP_PAR_RIGHT"];
     types_mixins["FundamentalTypeConstructExpression"] = "DLanguageFundamentalTypeConstructExpressionImplMixin";
     types_extra_interfaces["FundamentalTypeConstructExpression"] = ["Expression"];
-    types_children["FundamentalTypePropertyExpression"] = ["BasicType", "OP_DOT", "Identifier"];
+    types_children["FundamentalTypePropertyExpression"] = ["BuiltinType", "OP_DOT", "Identifier"];
     types_mixins["FundamentalTypePropertyExpression"] = "DLanguageFundamentalTypePropertyExpressionImplMixin";
     types_extra_interfaces["FundamentalTypePropertyExpression"] = ["Expression"];
     types_children["ForStatement"] = ["Statement*", "AssignExpression*","OP_BRACES_RIGHT","OP_BRACES_LEFT","KW_FOR","OP_SCOLON*","OP_PAR_LEFT", "OP_PAR_RIGHT"];

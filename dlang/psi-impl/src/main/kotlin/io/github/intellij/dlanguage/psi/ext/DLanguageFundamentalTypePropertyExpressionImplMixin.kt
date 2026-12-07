@@ -18,7 +18,8 @@ abstract class DLanguageFundamentalTypePropertyExpressionImplMixin(node: ASTNode
         if (result is DTypedElement) {
             return result.dType
         }
-        val qualifierType = basicType?.dType
+        val typeElement = builtinType?:return null
+        val qualifierType = DPrimitiveType.fromText(typeElement.text)
         return when (identifier?.text) {
             "init" -> qualifierType
             "alignof",
