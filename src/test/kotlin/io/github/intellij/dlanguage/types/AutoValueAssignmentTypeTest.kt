@@ -84,6 +84,19 @@ class AutoValueAssignmentTypeTest : LightPlatformCodeInsightFixture4TestCase() {
         doTest("void*", """void[] x; auto expr = x.ptr;""")
     }
 
+    @Test
+    fun testTypeofExpression() {
+        doTest("int", """int i; auto expr = typeof(i);""")
+        doTest("A", """class A{} A i; auto expr = typeof(i);""")
+    }
+
+    @Test
+    fun testTypeofExpressionWhenInvalid() {
+        // typeof(return) must be in function
+        doTest("<unknown>", """auto expr = typeof(return);""")
+        doTest("<unknown>", """class A { auto expr = typeof(return); }""")
+    }
+
     /**
      * Take a file text and the expected type string representation and ensure that the expression named (expr) has the corresponding type
      */

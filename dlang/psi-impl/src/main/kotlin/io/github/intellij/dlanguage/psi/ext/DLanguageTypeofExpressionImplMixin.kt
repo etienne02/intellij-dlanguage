@@ -9,6 +9,12 @@ import io.github.intellij.dlanguage.psi.types.DUnknownType
 abstract class DLanguageTypeofExpressionImplMixin(node: ASTNode) : ASTWrapperPsiElement(node),
     DLanguageTypeofExpression {
     override fun getDType(): DType? {
-        return DUnknownType() // TODO TypeDType
+        if (kW_RETURN != null) {
+            return DUnknownType() // TODO need to return the type of the enclosing function
+        }
+        // TODO deal with ValueSeq (need to return a TypeSeq)
+        // TODO deal with @property function calls
+        // see the special cases
+        return expression?.dType?: DUnknownType()
     }
 }
